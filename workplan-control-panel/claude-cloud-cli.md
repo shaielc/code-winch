@@ -106,12 +106,19 @@ session finishes, so completion is reconciled through the pull request.
 
 ## Control-panel integration
 
+**Review refinement** uses its own routine at
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL` with
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN`. When a Refine pull request is opened,
+the panel sends `prompts/review-refinement.md`, naming the recorded pull request,
+numbered stage branch, and published head. Its only output is a comment-only review.
+
 **Audit** fires the routine at `CLAUDE_AUDIT_ROUTINE_URL` with
 `CLAUDE_AUDIT_ROUTINE_TOKEN`, sending the formatted `prompts/audit.md` as `text`
 (`control_panel/integrations/claude.py`). The routine's own prompt accepts only
 an audit request naming a task, a pull request in this repository and its head
 SHA. It then checks out that head and may write nothing except a comment-only
-review.
+review. The panel fires it automatically when an Implement pull request opens;
+the existing manual Audit control remains available.
 
 The panel records the returned session URL per pull-request head, the way
 Refine and Implement record Codex task URLs per branch head. Any non-2xx answer

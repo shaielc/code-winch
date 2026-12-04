@@ -112,7 +112,9 @@ class Handler(BaseHTTPRequestHandler):
                 r"/api/tasks/(P\d+-\d{3})/"
                 r"(refine|implement|audit|expire|prepare|rebase|pull-request|create-pull-request)",
                 path)
-            stage_match = re.fullmatch(r"/api/tasks/(P\d+-\d{3})/(refine|implement|audit)/expire", path)
+            stage_match = re.fullmatch(
+                r"/api/tasks/(P\d+-\d{3})/(refine|implement|review-refinement|audit)/expire",
+                path)
             publish_match = re.fullmatch(r"/api/tasks/(P\d+-\d{3})/(refine|implement)/publish", path)
             if path == "/api/session":
                 if not self.bearer_valid():
@@ -213,6 +215,8 @@ def main() -> int:
         os.environ.get("CODEX_ENV_ID", ""), args.max_concurrent,
         os.environ.get("CLAUDE_AUDIT_ROUTINE_URL", ""),
         os.environ.get("CLAUDE_AUDIT_ROUTINE_TOKEN", ""),
+        os.environ.get("CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL", ""),
+        os.environ.get("CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN", ""),
     )
     Handler.scheduler.start_monitor()
     with ThreadingHTTPServer((args.host, args.port), Handler) as server:
