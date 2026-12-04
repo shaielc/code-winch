@@ -24,7 +24,9 @@ class RoutineError(ValueError):
     """
 
 
-def fire(url: str, token: str, text: str, timeout: float = 30) -> str:
+def fire(url: str, token: str, text: str, timeout: float = 30,
+         routine: str = "audit") -> str:
+    setting = routine.upper().replace("-", "_")
     request = urllib.request.Request(
         url,
         data=json.dumps({"text": text}).encode(),
@@ -42,9 +44,11 @@ def fire(url: str, token: str, text: str, timeout: float = 30) -> str:
         logs.failure(f"claude routine refused the fire with HTTP {error.code}",
                      logs.redact(_body(error), token))
         if error.code in (401, 403):
-            raise RoutineError("The Claude routine refused the token; check CLAUDE_AUDIT_ROUTINE_TOKEN") from None
+            raise RoutineError(f"The Claude {routine} routine refused the token; check "
+                               f"CLAUDE_{setting}_ROUTINE_TOKEN") from None
         if error.code == 404:
-            raise RoutineError("The Claude routine was not found; check CLAUDE_AUDIT_ROUTINE_URL") from None
+            raise RoutineError(f"The Claude {routine} routine was not found; check "
+                               f"CLAUDE_{setting}_ROUTINE_URL") from None
         if error.code == 429:
             wait = error.headers.get("Retry-After")
             raise RoutineError("The Claude routine is rate limited"

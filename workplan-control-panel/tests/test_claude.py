@@ -73,6 +73,17 @@ class ClaudeRoutineTests(unittest.TestCase):
             self.assertIn(expected, str(error.exception))
             self.assertNotIn("sk-secret", str(error.exception))
 
+    def test_review_refinement_refusals_name_its_own_settings(self):
+        for reply, setting in (
+            ((401, {}, {}), "CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN"),
+            ((404, {}, {}), "CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL"),
+        ):
+            self.handler.replies.append(reply)
+            with self.assertRaises(claude.RoutineError) as error:
+                claude.fire(self.url, "sk-secret", "Review", timeout=5,
+                            routine="review-refinement")
+            self.assertIn(setting, str(error.exception))
+
     def test_an_accepted_call_without_a_session_is_an_unknown_outcome(self):
         # A 200 may have started a session, so it must not read as a refusal.
         for reply in ((200, {"type": "routine_fire"}, {}),

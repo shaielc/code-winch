@@ -40,13 +40,17 @@ selection. This is how a released reservation is taken back.
 The UI at `/` retains table and dependency-tree views. Stage buttons are always
 visible, with reasons when disabled; errors appear above the task list. **Refine** and **Implement**
 submit the corresponding prompt to Codex Cloud on the task branch. Merge the
-refinement PR into that branch before implementing. **Audit** fires the Claude
+refinement PR into that branch before implementing. Publishing Refine automatically
+fires a separate **Review refinement** Claude routine configured by
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL` and
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN`; publishing Implement automatically fires
+**Audit**. Audit can also be started manually and fires the Claude
 routine at `CLAUDE_AUDIT_ROUTINE_URL` with a prompt naming an open implementation
 PR and its current head, starting a Claude cloud session; when several PRs exist,
 the UI asks which to use. The routine is configured on claude.ai/code/routines
 (see `claude-cloud-cli.md`): the panel supplies only the per-call text, because
 `claude --cloud` cannot start a session without a terminal. Both views include
-separate Refine, Implement, and Audit conversation links. **Prepare**
+separate Refine, Implement, Review refinement, and Audit conversation links. **Prepare**
 appears on a task the panel could admit now — available, mid-retry, or previously
 released — and claims that one task. **Expire** releases the local reservation while
 keeping those links, and the row's **⋯** menu expires a single stage record instead.
@@ -204,8 +208,10 @@ approval that triggered it.
 
 From this directory, copy `.env.example` to `.env` and set `GITHUB_URL`, `GITHUB_APP_ID`,
 `GITHUB_APP_PRIVATE_KEY_PATH`, a current runner registration `RUNNER_TOKEN`,
-`CODEX_ENV_ID`, `PANEL_TOKEN`, and the audit routine's API trigger as
-`CLAUDE_AUDIT_ROUTINE_URL` and `CLAUDE_AUDIT_ROUTINE_TOKEN`. Set the repository Actions secret
+`CODEX_ENV_ID`, `PANEL_TOKEN`, the audit routine's API trigger as
+`CLAUDE_AUDIT_ROUTINE_URL` and `CLAUDE_AUDIT_ROUTINE_TOKEN`, and the separate review
+routine as `CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL` and
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN`. Set the repository Actions secret
 `CONTROL_PANEL_TOKEN` to that same panel token.
 
 ```sh

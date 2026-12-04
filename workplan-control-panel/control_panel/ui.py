@@ -209,7 +209,7 @@ PAGE = r"""<!doctype html>
 {message}
 <div class="wrap" id="table-view">
 <table>
-  <thead><tr><th>Task</th><th>Title</th><th>Pull request</th><th class="stage">Refine</th><th class="stage">Implement</th><th class="stage">Audit</th><th>Actions</th><th>Depends on</th><th>Status</th><th>Source</th><th>Updated</th><th>Info</th></tr></thead>
+  <thead><tr><th>Task</th><th>Title</th><th>Pull request</th><th class="stage">Refine</th><th class="stage">Implement</th><th class="stage">Review refinement</th><th class="stage">Audit</th><th>Actions</th><th>Depends on</th><th>Status</th><th>Source</th><th>Updated</th><th>Info</th></tr></thead>
   <tbody>
   {rows}
   </tbody>
@@ -566,7 +566,8 @@ NODE = """<li>
     <code>{id}</code><span class="name">{title}</span>
     <span class="tag {status}">{status}</span>{waits}
     <span class="node-stages"><span class="label">Refine</span>{refine}<span
-      class="label">Implement</span>{implement}<span class="label">Audit</span>{audit}</span>{actions}
+      class="label">Implement</span>{implement}<span class="label">Review refinement</span>
+      {review-refinement}<span class="label">Audit</span>{audit}</span>{actions}
     <span class="stage-reason">{info}</span>
   </div>
   {children}
@@ -578,6 +579,7 @@ ROW = """<tr id="{id}">
   <td class="pr">{pull_request}</td>
   <td class="stage">{refine}</td>
   <td class="stage">{implement}</td>
+  <td class="stage">{review-refinement}</td>
   <td class="stage">{audit}</td>
   <td class="actions">{actions}</td>
   <td class="deps">{deps}</td>
@@ -650,9 +652,10 @@ REBASE_ICON = (
     '<circle cx="18" cy="5" r="2"/><path d="M6 7v10M18 7c0 6-6 5-10 11"/></g></svg>'
 )
 
-STAGES = ("refine", "implement", "audit")
+STAGES = ("refine", "implement", "review-refinement", "audit")
 # Who runs each stage, named where an uncertain submission must be checked by hand.
-SERVICES = {"refine": "Codex", "implement": "Codex", "audit": "Claude"}
+SERVICES = {"refine": "Codex", "implement": "Codex", "review-refinement": "Claude",
+            "audit": "Claude"}
 
 
 def button(action: str, task_id: str, label: str, hint: str = "", css: str = "",
@@ -745,7 +748,8 @@ def expiry_of(stage: str, live: dict[str, Any] | None) -> tuple[str, str]:
         # Not an override but a verdict on an unknown, and the risk runs the other way.
         return "", (f"{SERVICES[stage]} may have accepted this before the panel lost the reply. "
                     f"Check {SERVICES[stage]} first: expiring can submit it twice.")
-    revision = "pull request head" if stage == "audit" else "branch revision"
+    revision = ("pull request head" if stage in ("review-refinement", "audit")
+                else "branch revision")
     return "", f"Submit {stage} again at the same {revision}."
 
 
@@ -798,7 +802,8 @@ def stage_cell(entry: dict[str, Any], stage: str, runnable: set[str]) -> str:
         f'data-expire-reason="{html.escape(expire_reason)}" '
         f'data-expire-hint="{html.escape(expire_hint)}">'
         f'<a class="stage-icon" data-state="{state}" {anchor} title="{html.escape(title)}" '
-        f'aria-label="{html.escape(label)}">{CLAUDE_ICON if stage == "audit" else CODEX_ICON}</a>'
+        f'aria-label="{html.escape(label)}">'
+        f'{CLAUDE_ICON if stage in ("review-refinement", "audit") else CODEX_ICON}</a>'
         f'{branch_label}{publication}<span class="earlier" hidden>{history}</span></span>'
     )
 
