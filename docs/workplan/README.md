@@ -10,7 +10,7 @@ This is a new planning workplan. The previous plan was closed; no former pending
 |---|---|---|---|
 | [0](phase-0/README.md) | Meta tasks: phase planning, issue conversion, design-set updates | Open | Seven phase-design planning briefs; toolchain brief P0-008; control-panel automation briefs P0-009–P0-012 |
 | [1](phase-1/README.md) | Stage 0 — sandbox exchange | Repartitioned into 30 experience-led increments; independent re-audit pending | Three derivation tasks produced P1-002, P1-004, and P1-006 for child-status increments 1–3; P1-007 assigns the independent harness-output-area derivation |
-| 2 | Stage 1 — first real vendor | Scheduled via Plan Phase 2 | Not yet derived |
+| [2](phase-2/README.md) | Stage 1 — first real vendor | Decided: OpenAI Codex CLI behind a capability-selected seam; independent audit passed | P2-001 assigns increment 1 derivation; implementation brief not yet derived |
 | 3 | Stage 2 — structured views and resume | Scheduled via Plan Phase 3 | Not yet derived |
 | 4 | Stage 3 — observe existing sandboxes | Scheduled via Plan Phase 4 | Not yet derived |
 | 5 | Stage 4 — run lifecycle control | Scheduled via Plan Phase 5 | Not yet derived |
@@ -48,7 +48,8 @@ the former IDs; read them through this table:
 | P0-010 | P1-003 | Plan Phase 1 increment 2: sandbox-backed child status |
 | P1-011 | P1-004 | Report sandbox-backed child status |
 
-`P0-001`–`P0-007` are unchanged. The next IDs are `P0-013` and `P1-008`. A
+`P0-001`–`P0-007` are unchanged. The next IDs are `P0-013`, `P1-008`, and
+`P2-002`. A
 former `P0-008` or `P0-010` in older material still names the retired
 derivation task above; the current `P0-008` is the issue-routing task below.
 
@@ -72,7 +73,7 @@ These are phase outcome conditions, **not** task-graph dependency edges. The pla
 | Task | Phase-design output | Depends on | Reason |
 |---|---|---|---|
 | [P0-001](phase-0/P0-001-plan-phase-1-sandbox-exchange.md) | [phase-1/README.md](phase-1/README.md) — sandbox exchange | None | Existing design/HEAD is sufficient; no pending artifact is consumed |
-| [P0-002](phase-0/P0-002-plan-phase-2-first-real-vendor.md) | phase-2/README.md — first real vendor | None | Existing design/HEAD is sufficient; no pending artifact is consumed |
+| [P0-002](phase-0/P0-002-plan-phase-2-first-real-vendor.md) | [phase-2/README.md](phase-2/README.md) — first real vendor | None | Existing design/HEAD is sufficient; no pending artifact is consumed |
 | [P0-003](phase-0/P0-003-plan-phase-3-structured-views-resume.md) | phase-3/README.md — structured views and resume | P0-002 | P0-002 (semantic: this artifact must consume the decided first-adapter output and native-exit boundary from phase-2/README.md) |
 | [P0-004](phase-0/P0-004-plan-phase-4-observe-sandboxes.md) | phase-4/README.md — observe existing sandboxes | P0-003 | P0-003 (semantic: this artifact must preserve the decided ordinal/projection boundary in phase-3/README.md) |
 | [P0-005](phase-0/P0-005-plan-phase-5-run-lifecycle.md) | phase-5/README.md — run lifecycle control | P0-004 | P0-004 (semantic: this artifact must extend the decided observe-only run/registration boundary in phase-4/README.md) |
@@ -90,6 +91,7 @@ These are phase outcome conditions, **not** task-graph dependency edges. The pla
 | [P1-005](phase-1/P1-005-plan-actual-child-status.md) | Phase 1 increment 3 implementation brief — actual child status | P1-003 | P1-003 (semantic: derivation must consume the `childStatus` contract and `Down` presentation defined in P1-004's brief and extend rather than redefine them) |
 | [P1-006](phase-1/P1-006-actual-child-status.md) | Phase 1 increment 3 — report the owned fake child's actual status | P1-004 | P1-004 (contract: implementation extends its additive `/api/session` `childStatus` values and validated `Down` presentation with owned-process `Running` and `Exited`) |
 | [P1-007](phase-1/P1-007-plan-harness-output-area.md) | Phase 1 increment 4 implementation brief — harness output area | P0-001 | P0-001 (semantic: derivation consumes the independently reviewed increment boundary and concern ownership in the Phase 1 design) |
+| [P2-001](phase-2/P2-001-plan-capability-selected-harness-seam.md) | Phase 2 increment 1 implementation brief — capability-selected harness seam | P0-002 | P0-002 (semantic: derivation consumes the reviewed vendor decision, increment boundary, evidence limits, and concern ownership in the Phase 2 design) |
 
 **Partial derivation:** the seven phase-design tasks assign phase design. P1-001
 produced P1-002 for Phase 1 increment 1, P1-003 produced P1-004 for increment
@@ -103,7 +105,9 @@ P0-009 to P0-012 are derived briefs for automating the control panel's Refine,
 pull request, review/audit and return loop; they are meta tasks as repository
 tooling, not phase-design tasks. They form a serial chain: P0-009 has no
 prerequisite, and each later one takes a `contract` edge on its predecessor.
-All later specific-brief coverage remains not yet derived. Completion of each
+P2-001 assigns Phase 2 increment 1's derivation; it allocates no implementation
+ID, and later Phase 2 implementation briefs remain not yet derived. All other
+later specific-brief coverage remains not yet derived. Completion of each
 phase-design task still requires its reviewed design and the planning task for
 increment 1. Each phase-design and derivation task repeats the one-at-a-time
 tracked handoff by completing `phase-increment-handoff`, which adds the
@@ -113,18 +117,19 @@ is never a dependency of a phase-design task. Recheck planned runtime
 prerequisites against HEAD when dispatching; Stage 6's proven first adapter is
 runtime execution evidence, not proof supplied by a completed planning task.
 
-Graph: 19 nodes, 14 edges; critical path **5 tasks**: P0-002 → P0-003 →
+Graph: 20 nodes, 15 edges; critical path **5 tasks**: P0-002 → P0-003 →
 P0-004 → P0-005 → P0-007. P0-002 → P0-007 is also a consumed-artifact
 edge; P0-001 → P1-001 → P1-003 → P1-005 is the Phase 1 design and serial derivation
 chain. P1-002 → P1-004 orders the sandbox-backed implementation after the
 presentation identity it replaces, and P1-004 → P1-006 orders the additive
 contract extension. P0-001 → P1-007 records the independent increment 4 design
-input. P0-009 → P0-010 → P0-011 → P0-012 is the control-panel automation chain;
+input. P0-002 → P2-001 is the independently continuing Phase 2 derivation
+handoff. P0-009 → P0-010 → P0-011 → P0-012 is the control-panel automation chain;
 at four tasks it is shorter than the critical path. Longest-path layer widths
-are 6, 5, 4, 3, 1, so average layer width is **3.8** (19/5); root width is
+are 6, 6, 4, 3, 1, so average layer width is **4.0** (20/5); root width is
 **6**: P0-001, P0-002, P0-006, P0-008, P0-009 and P1-002. These are unweighted
-graph measures, not duration estimates. Currently available: P0-002, P0-006,
-P0-008, P0-009, P1-006 and P1-007.
+graph measures, not duration estimates. Currently available: P0-006, P0-011,
+P1-006 and P1-007; P2-001 remains unavailable until P0-002 is completed.
 
 Concurrent write warnings: every phase-design brief forecasts edits to the
 shared index, Phase 0 coverage, and tracker for its independently derived
@@ -133,7 +138,8 @@ The 14-node graph without P0-008 has **71 incomparable pairs**; P0-008 has no
 edges and is incomparable with all 14, for **85 total** across 15 nodes. The
 four control-panel briefs are comparable with one another through their chain
 and incomparable with all 15 other nodes, which adds 4 × 15 = 60 pairs for
-**145 total**. P0-009 to P0-012 each forecast writes to the panel's
+**145 total**. P2-001 is comparable only with P0-002, adding 18 incomparable
+pairs for **163 total**. P0-009 to P0-012 each forecast writes to the panel's
 `task_scheduler.py`, `state.py`, `ui.py`, tests and README; their chain edges
 order those writes, so this is not a collision to rebase. They forecast no
 planning record and no file P0-008 forecasts, so P0-009 is available beside the
@@ -142,9 +148,10 @@ session and React files with P1-004, but their contract edge orders those
 writes. P1-007's future implementation brief is presentation-only and may
 forecast `App.tsx`, `App.test.tsx`, and styles that overlap P1-004/P1-006; it
 has no semantic dependency on their behavior, so this is a write collision to
-rebase rather than an ordering edge. Among currently available tasks, P0-002,
-P0-006, P0-008, and P1-007 share planning-record writes (index, tracker, and
-Phase 0 coverage). P1-006's forecast product files do not overlap those planning
+rebase rather than an ordering edge. Among currently available tasks, P0-006,
+P0-011, and P1-007 share planning-record writes (index, tracker, and Phase 0
+coverage). P2-001 will forecast the shared planning records when it is
+available, ordered after this task by its semantic edge. P1-006's forecast product files do not overlap those planning
 artifacts. Rebase
 and reconcile shared records rather than adding ordering-only edges. No task
 edits existing tracker status fields.
