@@ -242,6 +242,19 @@
       "owner": null,
       "blocked_reason": null,
       "brief": "phase-0/P0-012-return-reports-to-implementing-agent.md"
+    },
+    {
+      "id": "P2-001",
+      "title": "Plan Phase 2 increment 1: harness profile and capability seam",
+      "phase": 2,
+      "phase_name": "First real vendor",
+      "status": "pending",
+      "depends_on": [
+        "P0-002"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-2/P2-001-plan-harness-profile-capability-seam.md"
     }
   ]
 }
