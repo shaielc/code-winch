@@ -26,13 +26,17 @@ class TaskError(Exception):
 class TaskScheduler:
     def __init__(self, clone: Path, state_file: Path,
                  tracker_path: Path, environment: str, capacity: int = 3,
-                 audit_routine_url: str = "", audit_routine_token: str = ""):
+                 audit_routine_url: str = "", audit_routine_token: str = "",
+                 review_refinement_routine_url: str = "",
+                 review_refinement_routine_token: str = ""):
         if capacity < 1:
             raise ValueError("capacity must be positive")
         self.clone = clone
         self.state_file, self.tracker_path = state_file, tracker_path
         self.environment, self.capacity = environment, capacity
         self.audit_routine_url, self.audit_routine_token = audit_routine_url, audit_routine_token
+        self.review_refinement_routine_url = review_refinement_routine_url
+        self.review_refinement_routine_token = review_refinement_routine_token
         self._jobs_lock = threading.Lock()
         self._jobs = {}
         self._resync_requested = False
@@ -59,7 +63,10 @@ class TaskScheduler:
                         continue
                     task = tracker.get(task_id)
                     if task:
-                        self._publish_attempt(task, stage, attempt)
+                        try:
+                            self._publish_attempt(task, stage, attempt)
+                        except TaskError as error:
+                            logs.failure(f"{task_id} {stage} publication check failed", error)
 
     @staticmethod
     def _codex_id(attempt: dict[str, Any]) -> str | None:
@@ -113,10 +120,11 @@ class TaskScheduler:
                 self._record_attempt(task_id, stage, branch, {
                     "status": "running", "codex_task_id": codex_id, "published_tip": tip})
             pull = repository.create_stage_pull_request(self.clone, task_id, branch, tip)
-            return self._record_attempt(task_id, stage, branch, {
+            published = self._record_attempt(task_id, stage, branch, {
                 "status": "published", "codex_task_id": codex_id, "published_tip": tip,
                 "pull_request_number": pull["number"], "pull_request_url": pull["url"],
                 "reason": "Published as a pull request"})
+            return self._dispatch_published_reviewer(task, stage, published)
         except repository.PublishConflict as error:
             return self._record_attempt(task_id, stage, branch,
                                         {"status": "failed", "codex_task_id": codex_id,
@@ -125,6 +133,28 @@ class TaskScheduler:
             return self._record_attempt(task_id, stage, branch,
                                         {"status": "failed", "codex_task_id": codex_id,
                                          "reason": failure_message(error)})
+
+    def _dispatch_published_reviewer(self, task, stage, published):
+        reviewer = "review-refinement" if stage == "refine" else "audit"
+        branch = published["branch"]
+        try:
+            self._start_reviewer(task, reviewer, {
+                "number": published["pull_request_number"],
+                "url": published["pull_request_url"],
+                "headRefOid": published["published_tip"],
+                "headRefName": branch,
+            })
+            reason = "Published as a pull request"
+        except TaskError as error:
+            reason = f"Published; {reviewer} startup failed: {error}. Retry publication to recover."
+            logs.failure(f"{task['id']} {reviewer} startup failed", error)
+        try:
+            return self._record_attempt(task["id"], stage, branch, {"reason": reason})
+        except (TaskError, OSError) as error:
+            # A concurrent operation can hold the state lock. Publication is already
+            # durable; the reviewer controls remain available even without this message.
+            logs.failure(f"{task['id']} could not record reviewer startup result", error)
+            return {**published, "reason": reason}
 
     def retry_publish(self, task_id: str, stage: str):
         if stage not in ("refine", "implement"):
@@ -439,7 +469,7 @@ class TaskScheduler:
         An audit is scoped to a pull request's head rather than the task branch's, and the
         request names no pull request, so expiring audit retires its newest submission.
         """
-        if stage not in ("refine", "implement", "audit"):
+        if stage not in ("refine", "implement", "review-refinement", "audit"):
             raise TaskError(404, "Unknown stage")
         with self.locked():
             state = task_state.load_state(self.state_file)
@@ -448,7 +478,8 @@ class TaskScheduler:
             attempts = state["tasks"].get(task_id, {}).get("stages", {}).get(stage, [])
             if not attempts:
                 raise TaskError(409, f"{task_id} has no recorded {stage} submission to expire")
-            head = attempts[-1]["head"] if stage == "audit" else repository.task_head(self.clone, task_id)
+            head = (attempts[-1]["head"] if stage in ("review-refinement", "audit")
+                    else repository.task_head(self.clone, task_id))
             latest = task_state.live_attempt(attempts, head)
             if latest is None:
                 raise TaskError(409, f"The {stage} stage of {task_id} has no live submission at "
@@ -476,6 +507,11 @@ class TaskScheduler:
                 task_state.write_json(self.state_file, state)
 
     def stage(self, task_id: str, stage: str, pr_number: int | None = None):
+        if stage == "review-refinement":
+            state = task_state.load_state(self.state_file)
+            task, _ = self.task(task_id, state)
+            pull = self._select_reviewer_pull(task_id, stage, pr_number)
+            return self._start_reviewer(task, stage, pull)
         if stage not in ("refine", "implement", "audit"):
             raise TaskError(404, "Unknown stage")
         with self.locked():
@@ -488,12 +524,9 @@ class TaskScheduler:
             if stage == "audit":
                 if not (self.audit_routine_url and self.audit_routine_token):
                     raise TaskError(503, "Set CLAUDE_AUDIT_ROUTINE_URL and CLAUDE_AUDIT_ROUTINE_TOKEN on the control panel")
-                pulls = repository.task_pull_requests(self.clone, task_id)
-                candidates = [p for p in pulls if pr_number is None or p["number"] == pr_number]
-                if len(candidates) != 1:
-                    raise TaskError(409, "Select one open implementation pull request into the task branch", pull_requests=pulls)
-                pull = candidates[0]
-                fields.update(pr_url=pull["url"], head=pull["headRefOid"])
+                pull = self._select_reviewer_pull(task_id, stage, pr_number)
+                fields.update(pr_url=pull["url"], head=pull["headRefOid"],
+                              branch=pull.get("headRefName", ""))
                 head, service = pull["headRefOid"], "the Claude routine"
             else:
                 if not self.environment:
@@ -562,3 +595,64 @@ class TaskScheduler:
             record.update(task_url=url, updated_at=datetime.now(UTC).isoformat())
             task_state.write_json(self.state_file, state)
             return {**attempts[-1], "stage": stage}
+
+    def _select_reviewer_pull(self, task_id, stage, pr_number):
+        source = "refine" if stage == "review-refinement" else "implement"
+        pulls = [
+            p for p in repository.task_pull_requests(self.clone, task_id)
+            if not p.get("isCrossRepository")
+            and repository.stage_branch_number(source, task_id, p.get("headRefName")) is not None
+        ]
+        candidates = [p for p in pulls if pr_number is None or p["number"] == pr_number]
+        if len(candidates) != 1:
+            label = "refinement" if source == "refine" else "implementation"
+            raise TaskError(409, f"Select one open {label} pull request into the task branch",
+                            pull_requests=pulls)
+        return candidates[0]
+
+    def _start_reviewer(self, task: dict[str, Any], stage: str,
+                        pull: dict[str, Any]) -> dict[str, Any]:
+        """Start a reviewer for the exact pull request just recorded by publication."""
+        if stage not in ("review-refinement", "audit"):
+            raise TaskError(404, "Unknown reviewer stage")
+        url = (self.review_refinement_routine_url if stage == "review-refinement"
+               else self.audit_routine_url)
+        token = (self.review_refinement_routine_token if stage == "review-refinement"
+                 else self.audit_routine_token)
+        setting = stage.upper().replace("-", "_")
+        if not (url and token):
+            raise TaskError(503, f"Set CLAUDE_{setting}_ROUTINE_URL and "
+                            f"CLAUDE_{setting}_ROUTINE_TOKEN on the control panel")
+        with self.locked():
+            state = task_state.load_state(self.state_file)
+            _, record = self.task(task["id"], state)
+            attempts = record.setdefault("stages", {}).setdefault(stage, [])
+            head = pull["headRefOid"]
+            latest = task_state.live_attempt(attempts, head)
+            if latest and latest["status"] == "submitted":
+                return {**latest, "stage": stage, "reused": True}
+            if latest:
+                raise TaskError(409, "The previous submission has an uncertain outcome; check "
+                                f"the Claude {stage} routine, then expire the {stage} stage")
+            fields = {key: task[key] for key in ("id", "title", "brief")}
+            fields.update(pr_url=pull["url"], head=head,
+                          branch=pull.get("headRefName", ""))
+            prompt = prompts.load(stage).substitute(fields)
+            attempt = {"status": "submitting", "head": head, "branch": fields["branch"],
+                       "pull_request": pull["url"],
+                       "updated_at": datetime.now(UTC).isoformat()}
+            attempts.append(attempt)
+            task_state.write_json(self.state_file, state)
+            try:
+                session = claude.fire(url, token, prompt, routine=stage)
+            except claude.RoutineError as error:
+                attempts.pop()
+                task_state.write_json(self.state_file, state)
+                raise TaskError(502, str(error)) from error
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                raise TaskError(502, f"Submission to the Claude {stage} routine failed; check "
+                                f"that routine, then expire the {stage} stage") from error
+            attempt.update(status="submitted", task_url=session)
+            record.update(task_url=session, updated_at=datetime.now(UTC).isoformat())
+            task_state.write_json(self.state_file, state)
+            return {**attempt, "stage": stage}
