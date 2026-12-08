@@ -392,8 +392,9 @@ Expire releases a local reservation. No expiry cancels a cloud task or removes a
       let data;
       try {{ data = await act(endpoint); }}
       catch (error) {{
-        if (stage !== "audit" || !error.data?.pull_requests?.length) throw error;
-        const selected = window.prompt("Choose implementation PR number: " +
+        if (!["audit", "review-refinement"].includes(stage) || !error.data?.pull_requests?.length) throw error;
+        const kind = stage === "audit" ? "implementation" : "refinement";
+        const selected = window.prompt("Choose " + kind + " PR number: " +
           error.data.pull_requests.map(p => p.number + ": " + p.url).join("\n"));
         if (!selected) throw error;
         data = await act(endpoint, {{pr_number: Number(selected)}});
@@ -427,7 +428,7 @@ Expire releases a local reservation. No expiry cancels a cloud task or removes a
     stageMenu.append(actionItem(
       "Expire " + stage + (icon.dataset.state === "unknown" ? " (outcome unknown)" : ""),
       cell.dataset.expireHint, cell.dataset.expireReason, () => expireStage(cell)));
-    if (stage !== "audit") stageMenu.append(actionItem(
+    if (stage === "refine" || stage === "implement") stageMenu.append(actionItem(
       "Publish / retry publication", "Publish this finished stage without creating another commit.",
       "", async () => {{
         try {{
@@ -768,6 +769,10 @@ def stage_cell(entry: dict[str, Any], stage: str, runnable: set[str]) -> str:
     reason = stage_reason(entry, runnable)
     expire_reason, expire_hint = expiry_of(stage, live)
     launch = f"Launch {stage} on {SERVICES[stage]}. Right-click for {stage} actions."
+    if stage in ("review-refinement", "audit") and live is None:
+        source = "refine" if stage == "review-refinement" else "implement"
+        if any(a.get("status") == "published" for a in attempts_for(entry, source)):
+            launch = f"No active {stage} session. Click to start one on an open stage PR."
     if url:
         state, label = "open", f"open the {stage} conversation"
         title = f"Open the {stage} conversation. Right-click for {stage} actions."

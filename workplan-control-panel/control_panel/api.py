@@ -110,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
             path = urlparse(self.path).path
             match = re.fullmatch(
                 r"/api/tasks/(P\d+-\d{3})/"
-                r"(refine|implement|audit|expire|prepare|rebase|pull-request|create-pull-request)",
+                r"(refine|implement|review-refinement|audit|expire|prepare|rebase|pull-request|create-pull-request)",
                 path)
             stage_match = re.fullmatch(
                 r"/api/tasks/(P\d+-\d{3})/(refine|implement|review-refinement|audit)/expire",

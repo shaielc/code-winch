@@ -112,12 +112,24 @@ session finishes, so completion is reconciled through the pull request.
 the panel sends `prompts/review-refinement.md`, naming the recorded pull request,
 numbered stage branch, and published head. Its only output is a comment-only review.
 
+Create a separate API-triggered routine on claude.ai/code/routines, fixing its
+repository to this repository. Its fixed prompt should accept only a Review
+refinement request in the routine-fire payload naming a task, a refinement PR
+in this repository, its numbered branch and head SHA. Verify the PR identity,
+branch and revision, check out that head, and follow
+`skills/review-refinement/SKILL.md`. Do not change files, branches or PR state;
+the only permitted write is a comment-only review on the named PR beginning
+`Report: review-refinement <ID> <head>`. Configure its own trigger URL and token
+using the settings above.
+
 **Audit** fires the routine at `CLAUDE_AUDIT_ROUTINE_URL` with
 `CLAUDE_AUDIT_ROUTINE_TOKEN`, sending the formatted `prompts/audit.md` as `text`
 (`control_panel/integrations/claude.py`). The routine's own prompt accepts only
-an audit request naming a task, a pull request in this repository and its head
-SHA. It then checks out that head and may write nothing except a comment-only
-review. The panel fires it automatically when an Implement pull request opens;
+an audit request naming a task, an implementation pull request in this
+repository, its numbered branch and head SHA. Verify the PR identity, branch
+and revision, check out that head and follow `skills/audit-task/SKILL.md`.
+The only permitted write is a comment-only review on that PR beginning
+`Report: audit <ID> <head>`, followed by the audit state. The panel fires it automatically when an Implement pull request opens;
 the existing manual Audit control remains available.
 
 The panel records the returned session URL per pull-request head, the way

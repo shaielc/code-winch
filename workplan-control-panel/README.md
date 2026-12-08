@@ -44,7 +44,11 @@ refinement PR into that branch before implementing. Publishing Refine automatica
 fires a separate **Review refinement** Claude routine configured by
 `CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL` and
 `CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN`; publishing Implement automatically fires
-**Audit**. Audit can also be started manually and fires the Claude
+**Audit**. Both reviewers can also be started manually on open PRs of their
+respective stage. A failed automatic launch leaves the publication intact and
+shows its error on the publishing stage; retry publication to recover against
+the recorded PR and head. Check Claude before expiring any uncertain submission.
+Audit fires the Claude
 routine at `CLAUDE_AUDIT_ROUTINE_URL` with a prompt naming an open implementation
 PR and its current head, starting a Claude cloud session; when several PRs exist,
 the UI asks which to use. The routine is configured on claude.ai/code/routines
@@ -91,7 +95,8 @@ protect the entire site behind a reverse proxy.
 | POST | `/api/tasks/<ID>/expire` | `{}`; release the local reservation, retaining conversation links |
 | POST | `/api/tasks/<ID>/prepare` | `{}`; admit one named task; returns 202 and a sync job ID |
 | POST | `/api/tasks/<ID>/rebase` | `{}`; rebase the task branch onto main and its open PRs onto that; returns `rebased`, `head`, `propagated` |
-| POST | `/api/tasks/<ID>/refine\|implement\|audit/expire` | `{}`; retire that stage's current submission so it can be sent again |
+| POST | `/api/tasks/<ID>/refine\|implement\|review-refinement\|audit/expire` | `{}`; retire that stage's current submission so it can be sent again |
+| POST | `/api/tasks/<ID>/review-refinement` | Optional `{"pr_number": 123}`; start a Claude session for an open refinement PR's head and return its `task_url` |
 | POST | `/api/tasks/<ID>/audit` | Optional `{"pr_number": 123}`; start a Claude session for that PR's head and return its `task_url` |
 
 Concurrent sync requests share a job and request a fresh pass over main. Job
