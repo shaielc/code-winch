@@ -165,8 +165,6 @@ class TaskScheduler:
         attempt = attempts[-1] if attempts else None
         if not task or not attempt or attempt.get("status") not in ("failed", "running", "published"):
             raise TaskError(409, "This stage has no finished publication to retry")
-        if attempt["status"] == "published":
-            return self._dispatch_published_reviewer(task, stage, attempt)
         return self._publish_attempt(task, stage, attempt)
 
     def start_sync(self, event=None, only=None):

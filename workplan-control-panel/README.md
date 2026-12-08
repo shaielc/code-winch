@@ -46,8 +46,9 @@ fires a separate **Review refinement** Claude routine configured by
 `CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN`; publishing Implement automatically fires
 **Audit**. Both reviewers can also be started manually on open PRs of their
 respective stage. A failed automatic launch leaves the publication intact and
-shows its error on the publishing stage; retry publication to recover against
-the recorded PR and head. Check Claude before expiring any uncertain submission.
+shows its error on the publishing stage. Retry publication to reuse or recreate
+the open stage PR from the recorded branch and published tip, then recover the
+reviewer. Check Claude before expiring any uncertain submission.
 Audit fires the Claude
 routine at `CLAUDE_AUDIT_ROUTINE_URL` with a prompt naming an open implementation
 PR and its current head, starting a Claude cloud session; when several PRs exist,
