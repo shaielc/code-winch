@@ -232,7 +232,7 @@
     },
     {
       "id": "P0-012",
-      "title": "Return review and audit reports to the implementing agent",
+      "title": "Manually revise a reviewed stage",
       "phase": 0,
       "phase_name": "Plan the implementation phases",
       "status": "pending",
@@ -242,6 +242,19 @@
       "owner": null,
       "blocked_reason": null,
       "brief": "phase-0/P0-012-return-reports-to-implementing-agent.md"
+    },
+    {
+      "id": "P0-013",
+      "title": "Automate review-driven stage revision",
+      "phase": 0,
+      "phase_name": "Plan the implementation phases",
+      "status": "pending",
+      "depends_on": [
+        "P0-012"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-0/P0-013-automate-review-driven-revision.md"
     }
   ]
 }
