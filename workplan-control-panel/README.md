@@ -40,13 +40,22 @@ selection. This is how a released reservation is taken back.
 The UI at `/` retains table and dependency-tree views. Stage buttons are always
 visible, with reasons when disabled; errors appear above the task list. **Refine** and **Implement**
 submit the corresponding prompt to Codex Cloud on the task branch. Merge the
-refinement PR into that branch before implementing. **Audit** fires the Claude
+refinement PR into that branch before implementing. Publishing Refine automatically
+fires a separate **Review refinement** Claude routine configured by
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL` and
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN`; publishing Implement automatically fires
+**Audit**. Both reviewers can also be started manually on open PRs of their
+respective stage. A failed automatic launch leaves the publication intact and
+shows its error on the publishing stage. Retry publication to reuse or recreate
+the open stage PR from the recorded branch and published tip, then recover the
+reviewer. Check Claude before expiring any uncertain submission.
+Audit fires the Claude
 routine at `CLAUDE_AUDIT_ROUTINE_URL` with a prompt naming an open implementation
 PR and its current head, starting a Claude cloud session; when several PRs exist,
 the UI asks which to use. The routine is configured on claude.ai/code/routines
 (see `claude-cloud-cli.md`): the panel supplies only the per-call text, because
 `claude --cloud` cannot start a session without a terminal. Both views include
-separate Refine, Implement, and Audit conversation links. **Prepare**
+separate Refine, Implement, Review refinement, and Audit conversation links. **Prepare**
 appears on a task the panel could admit now — available, mid-retry, or previously
 released — and claims that one task. **Expire** releases the local reservation while
 keeping those links, and the row's **⋯** menu expires a single stage record instead.
@@ -87,7 +96,8 @@ protect the entire site behind a reverse proxy.
 | POST | `/api/tasks/<ID>/expire` | `{}`; release the local reservation, retaining conversation links |
 | POST | `/api/tasks/<ID>/prepare` | `{}`; admit one named task; returns 202 and a sync job ID |
 | POST | `/api/tasks/<ID>/rebase` | `{}`; rebase the task branch onto main and its open PRs onto that; returns `rebased`, `head`, `propagated` |
-| POST | `/api/tasks/<ID>/refine\|implement\|audit/expire` | `{}`; retire that stage's current submission so it can be sent again |
+| POST | `/api/tasks/<ID>/refine\|implement\|review-refinement\|audit/expire` | `{}`; retire that stage's current submission so it can be sent again |
+| POST | `/api/tasks/<ID>/review-refinement` | Optional `{"pr_number": 123}`; start a Claude session for an open refinement PR's head and return its `task_url` |
 | POST | `/api/tasks/<ID>/audit` | Optional `{"pr_number": 123}`; start a Claude session for that PR's head and return its `task_url` |
 
 Concurrent sync requests share a job and request a fresh pass over main. Job
@@ -204,8 +214,10 @@ approval that triggered it.
 
 From this directory, copy `.env.example` to `.env` and set `GITHUB_URL`, `GITHUB_APP_ID`,
 `GITHUB_APP_PRIVATE_KEY_PATH`, a current runner registration `RUNNER_TOKEN`,
-`CODEX_ENV_ID`, `PANEL_TOKEN`, and the audit routine's API trigger as
-`CLAUDE_AUDIT_ROUTINE_URL` and `CLAUDE_AUDIT_ROUTINE_TOKEN`. Set the repository Actions secret
+`CODEX_ENV_ID`, `PANEL_TOKEN`, the audit routine's API trigger as
+`CLAUDE_AUDIT_ROUTINE_URL` and `CLAUDE_AUDIT_ROUTINE_TOKEN`, and the separate review
+routine as `CLAUDE_REVIEW_REFINEMENT_ROUTINE_URL` and
+`CLAUDE_REVIEW_REFINEMENT_ROUTINE_TOKEN`. Set the repository Actions secret
 `CONTROL_PANEL_TOKEN` to that same panel token.
 
 ```sh

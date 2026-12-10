@@ -596,7 +596,8 @@ class PanelFlowTests(GitRepositoryFixture, unittest.TestCase):
             self.panel.expire('P0-002')
 
     def pulls(self, *heads):
-        return [{'number': n, 'url': f'https://github.com/owner/repo/pull/{n}', 'headRefOid': head}
+        return [{'number': n, 'url': f'https://github.com/owner/repo/pull/{n}', 'headRefOid': head,
+                 'headRefName': f'implement/P0-001-{n}'}
                 for n, head in zip((7, 8), heads)]
 
     def test_audit_fires_the_routine_for_the_selected_pr_head_and_reuses_it(self):

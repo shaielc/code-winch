@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from control_panel import state as task_state
-from control_panel.integrations import codex, process, repository
+from control_panel.integrations import claude, codex, process, repository
 from control_panel.task_scheduler import TaskError, TaskScheduler
 from control_panel.ui import render
 from helpers import GitRepositoryFixture, TRACKER, git
@@ -40,11 +40,15 @@ class PublicationTests(GitRepositoryFixture, unittest.TestCase):
         git(seed, "push", "origin", "main")
         self.panel = TaskScheduler(self.clone("panel"), self.root / "state.json",
                                    self.root / "tracker.json", "test-env", 1,
-                                   "https://api.example/fire", "routine-token")
+                                   "https://api.example/fire", "routine-token",
+                                   "https://api.example/review", "review-token")
         for name in ("task_pull_request", "stage_pull_request"):
             patcher = patch.object(repository, name, return_value=None)
             patcher.start()
             self.addCleanup(patcher.stop)
+        routine = patch.object(claude, "fire", return_value="https://claude.ai/code/session_auto")
+        self.fire = routine.start()
+        self.addCleanup(routine.stop)
         self.panel.sync()
 
     # Fixtures
@@ -228,6 +232,43 @@ class PublicationTests(GitRepositoryFixture, unittest.TestCase):
             self.assertEqual(self.panel.retry_publish("P0-001", "refine")["status"], "published")
         found.assert_not_called()
         self.assertEqual(self.tips()["refine/P0-001-1"], tip)
+
+    def test_refine_publication_starts_review_for_the_recorded_attempt(self):
+        self.submit("refine")
+        self.publish(self.brief_diff(), pull={"number": 41, "url": "https://example/pr/41"})
+        attempt = self.attempt("refine")
+        review = self.panel.snapshot()["state"]["tasks"]["P0-001"]["stages"][
+            "review-refinement"][-1]
+        self.assertEqual((review["pull_request"], review["branch"], review["head"]),
+                         ("https://example/pr/41", attempt["branch"], attempt["published_tip"]))
+        args, kwargs = self.fire.call_args
+        self.assertEqual((args[0], args[1]),
+                         ("https://api.example/review", "review-token"))
+        self.assertEqual(kwargs["routine"], "review-refinement")
+        for value in ("P0-001", "https://example/pr/41", attempt["branch"],
+                      attempt["published_tip"]):
+            self.assertIn(value, args[2])
+
+    def test_implement_publication_starts_audit_for_the_recorded_attempt(self):
+        self.submit("implement")
+        self.publish(self.brief_diff(), pull={"number": 52, "url": "https://example/pr/52"})
+        attempt = self.attempt("implement")
+        audit = self.panel.snapshot()["state"]["tasks"]["P0-001"]["stages"]["audit"][-1]
+        self.assertEqual((audit["pull_request"], audit["branch"], audit["head"]),
+                         ("https://example/pr/52", attempt["branch"], attempt["published_tip"]))
+        args, kwargs = self.fire.call_args
+        self.assertEqual((args[0], args[1]),
+                         ("https://api.example/fire", "routine-token"))
+        self.assertEqual(kwargs["routine"], "audit")
+
+    def test_automatic_reviewers_do_not_rediscover_an_open_pull_request(self):
+        self.submit("implement")
+        with patch.object(repository, "task_pull_requests",
+                          side_effect=AssertionError("must use the recorded stage PR")):
+            self.publish(self.brief_diff(), pull={"number": 63,
+                                                  "url": "https://example/pr/63"})
+        audit = self.panel.snapshot()["state"]["tasks"]["P0-001"]["stages"]["audit"][-1]
+        self.assertEqual(audit["pull_request"], "https://example/pr/63")
 
     def test_a_resubmission_at_the_same_tip_publishes_into_its_own_attempt(self):
         # Before the fix results were matched by head, which both attempts share: the second
