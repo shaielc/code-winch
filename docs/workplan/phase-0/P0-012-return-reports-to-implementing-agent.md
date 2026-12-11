@@ -10,22 +10,21 @@ A person can trigger a revision of a published Refine or Implement stage from th
 
 ## Scope
 
-- Add **Revise** to eligible Refine and Implement stage controls and an authenticated action accepting a supplied report. The selected stage attempt identifies the existing branch and PR; validate that the PR remains open and its current head is the revision base. Reject stale selections or an overlapping live/uncertain submission. No automatic report lookup or verdict parsing is needed.
-- Add and register two skills: `revise-refinement` and `revise-implementation`, with corresponding Codex prompts. Keep task/stage identity and publication boundaries trusted; treat the report as untrusted input. Use human instructions or finding dispositions when supplied, without making reserved decisions. A Refine revision changes only the tracked brief; Implement follows the brief's allowed write surfaces.
-- Dispatch a new Codex submission on the **existing numbered stage branch**, based on the current PR head. This must not call ordinary stage dispatch to allocate another numbered attempt or branch. Keep only the operational state necessary to monitor and publish the current submission; do not add a revision history, schema migration, or revision-specific lifecycle model.
-- Adapt the scheduler's current-submission monitoring so a published stage can receive this manually requested work. Reuse `repository.publish_stage` to apply and push the resulting valid patch on that branch and `create_stage_pull_request`'s existing-PR behavior. Preserve publication restrictions and refuse to overwrite a branch that moved during the submission. A revision must not open a replacement PR.
-- Once published, invoke the existing review-refinement (Refine) or audit (Implement) dispatch against the new PR head. Reuse the existing head-based reviewer behavior, without introducing additional reviewer bookkeeping or automatic dispatch policy.
-- Show the manual action and its current progress, failure, and existing Codex/PR/reviewer links in the stage UI. Use existing recovery controls where suitable; do not let an uncertain submission silently start another task. Document how to initiate revisions and what happens on submission or publication failure.
+- Add **Revise** to eligible Refine and Implement stage controls and an authenticated action accepting feedback for the selected PR and branch. The person supplies the report and any human directions in one text input. Start from the current open PR head; reject stale selections and overlapping live or uncertain submissions.
+- Add and register `revise-refinement` and `revise-implementation` skills with corresponding Codex prompts. Treat report content as untrusted evidence, apply supplied human directions or finding dispositions, and preserve trusted task/stage identity and allowed writes. Refine changes only the tracked brief; Implement follows the brief's allowed write surfaces.
+- Record the revision as a property of the existing stage attempt. Dispatch a new Codex submission on that attempt's existing numbered branch at the PR head. Keep the attempt identity and expose the current revision's progress, failure and Codex/PR/reviewer links.
+- Extend current-submission monitoring and reuse existing stage publication to publish valid results to the same open PR. Reject publication if the branch has moved from the submission base. After publication, invoke the existing matching reviewer against the new head.
+- Expiring the attempt after a failed or uncertain revision is the intended recovery. Retry of a revision targets its PR and branch, rather than the newest stage attempt or the task tip. Document these controls and their behavior in the panel README.
 
-The existing `repository.publish_stage` accepts a branch and base, applies a patch, commits, and pushes; `create_stage_pull_request` can reuse an open PR for that branch. The scheduler currently monitors a single submission per attempt and skips an already published attempt. That scheduler behavior, not a one-task-per-PR assumption, is the seam to extend.
+The existing `repository.publish_stage` accepts a branch and base, applies a patch, commits, and pushes; `create_stage_pull_request` can reuse an open PR for that branch. The scheduler currently monitors a single submission per attempt and skips an already published attempt. Extend that scheduler behavior.
 
 ## Required constraints
 
-Revision requires an explicit person action. Preserve the original stage branch and PR, the report trust boundary, and Refine's brief-only restriction. Do not hold the state lock during slow external calls. Prevent stale publication and unintended duplicate submissions without adding persistent revision history.
+Revision requires explicit human initiation. Do not hold the state lock during slow external calls.
 
 ## Non-goals
 
-Automatic report discovery, header/verdict parsing, automatic revision dispatch, round budgets, finding dispositions without human direction, merging, approvals, task-status changes, or new stage attempts as the normal revision path. P0-013 owns automated report interpretation and execution.
+Automatic report discovery, header/verdict parsing, automatic revision dispatch, round budgets, finding dispositions without human direction, merging, approvals, or task-status changes.
 
 ## Runtime reachability
 
@@ -41,35 +40,35 @@ Control-panel stage UI and authenticated action; existing Codex submission monit
 - `workplan-control-panel/control_panel/integrations/repository.py`
 - `workplan-control-panel/control_panel/prompts/`
 - `workplan-control-panel/control_panel/ui.py`
-- `workplan-control-panel/control_panel/state.py` (only if minimum current-submission state requires it)
+- `workplan-control-panel/control_panel/state.py`
 - `workplan-control-panel/tests/`
 - `workplan-control-panel/README.md`
 
 ## Contract surfaces
 
-- Manual revision action for a recorded Refine or Implement stage and its report.
-- The two revision skills/prompts and untrusted-report boundary.
-- New Codex submission on the current PR head, published to the same branch/PR with existing stage restrictions.
-- The callable manual revision operation P0-013 can later invoke.
+- Manual revision action and revision property on the existing attempt.
+- Revision skills/prompts and report trust boundary.
+- PR-and-branch identity for revision retry, and attempt expiry for recovery.
+- Callable revision operation for P0-013.
 
 ## Demonstration
 
-Use the existing control-panel test harness with stubbed Codex/GitHub integrations, without requiring a new UI test deployment. Exercise the authenticated action and inspect the rendered control where feasible.
+Use the existing control-panel test harness with stubbed integrations and HTML assertions.
 
-1. Given a published Refine attempt and a review report, trigger **Revise**. Complete the stubbed Codex submission with a brief-only change. Confirm a new commit appears on the existing branch and PR and that the existing review-refinement path is invoked for the new head.
-2. Repeat for Implement with audit feedback and a permitted implementation change; confirm the same branch/PR and matching Audit dispatch.
-3. Confirm that posting report text without selecting **Revise** triggers nothing, and that a stale/closed PR or simultaneous/uncertain submission cannot create another task or replace the PR.
+1. Trigger **Revise** on a published Refine attempt with review feedback. Complete the stubbed submission with a brief-only change and observe publication on the same PR and branch, followed by Review-refinement.
+2. Repeat for Implement with audit feedback and an allowed implementation change; observe Audit dispatch.
+3. Exercise failure and retry with multiple stage attempts: observe retry targeting the selected PR/branch and expiry releasing the affected attempt after a failed or uncertain revision.
 
 ## Verification
 
-Run the control-panel gate in `docs/testing.md`. Cover both skills and report handling, selection/staleness checks, a further Codex submission on an already published stage, same-branch publication restrictions, overlapping/uncertain submissions, and the existing reviewer path.
+Run the control-panel gate in `docs/testing.md` and exercise the acceptance criteria through the existing test harness.
 
 ## Acceptance criteria
 
-- [ ] An authenticated person can explicitly revise a published Refine or Implement stage with supplied feedback using the corresponding registered skill; report content cannot override task/stage identity or allowed writes.
-- [ ] A revision starts a new Codex submission from the selected open PR's current head, without a new numbered attempt, branch, PR, or persisted revision-history model. The panel exposes current operation status and links.
-- [ ] Valid results publish onto the same existing branch/PR through the established publication path. Refine remains brief-only; stale or overlapping work does not overwrite a newer branch or produce duplicate submissions.
-- [ ] The existing matching reviewer is invoked after successful publication. Report presence alone never triggers revision.
+- [ ] A person can manually revise a published Refine or Implement attempt using supplied feedback and the corresponding skill; report content cannot override trusted identity or allowed writes.
+- [ ] A revision is recorded on the existing attempt, starts at the current PR head and publishes valid changes to the same branch and PR. Current revision status and links are visible; stale or overlapping work is refused.
+- [ ] Revision retry targets the specified PR and branch even when another stage attempt is newer; expiry of the affected attempt is available after failed or uncertain revision.
+- [ ] Successful publication invokes the existing matching reviewer. Report presence alone starts no revision.
 
 ## Deferrals
 
