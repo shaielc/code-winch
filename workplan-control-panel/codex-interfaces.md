@@ -1,7 +1,8 @@
 # What Codex offers for reading agent output and sending follow-ups
 
-Reference for P0-009 to P0-012, which automate publishing a Codex agent's changes
-and returning review reports to it. It extends
+Reference for P0-009 to P0-011, which automate publishing a Codex agent's changes
+and starting its review. Returning review reports to the agent is not assigned to
+any task; the findings below still bound that work if it is planned. It extends
 [`codex-cloud-cli.md`](codex-cloud-cli.md), which covers dispatch and status.
 
 Checked on 2026-10-25 against the local `codex-cli 0.154.0` (`--help` of every
@@ -42,7 +43,7 @@ prompt carries the report.
 
 These give real session history and follow-ups, but only for a Codex process the
 panel starts, not for Codex Cloud tasks. They are recorded as an option, not
-used by P0-009 to P0-012.
+used by P0-009 to P0-011.
 
 | Surface | What it gives |
 |---|---|
