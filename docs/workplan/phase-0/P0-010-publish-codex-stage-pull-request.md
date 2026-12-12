@@ -4,7 +4,7 @@
 **Shape:** capability
 **Dependencies:** P0-009 (contract: publishes onto the `<stage>/<ID>-<N>` branch and extends the stage attempt record that P0-009 defines)
 
-Second of four control-panel automation tasks (P0-009 to P0-012). This is a
+Second of three control-panel automation tasks (P0-009 to P0-011). This is a
 Phase 0 meta task because the control panel is repository tooling, not the
 product; see P0-009. The shape is the nearest fit: it adds observable behavior to
 the panel, reached by its API, UI and a background check.
@@ -89,8 +89,8 @@ retry route is part of its HTTP API and the UI.
 
 The stage attempt's completion and publication fields; the publish-retry route;
 the commit-message convention (`<ID>: …`, body `Task: <ID>`); the identity of a
-stage pull request (head `<stage>/<ID>-<N>`, base `task/<ID>`). P0-011 and P0-012
-consume these.
+stage pull request (head `<stage>/<ID>-<N>`, base `task/<ID>`). P0-011 consumes
+these.
 
 ## Demonstration
 
@@ -143,7 +143,6 @@ Exercise failure cases in Verification, not by manufacturing manual fixtures.
 | Deferred | Owning task |
 |---|---|
 | Starting the review-refinement or audit session on the published pull request | P0-011 |
-| Reading the report and passing it back to the implementing agent | P0-012 |
 
 ## Traces to
 

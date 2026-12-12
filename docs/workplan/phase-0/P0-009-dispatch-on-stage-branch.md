@@ -4,9 +4,9 @@
 **Shape:** capability
 **Dependencies:** None
 
-First of four tasks that move the Refine → pull request → review/audit → return
-loop from manual steps into the workplan control panel; P0-010, P0-011 and
-P0-012 follow it in that order. This is a Phase 0 meta task because the control
+First of three tasks that move the Refine → pull request → review/audit steps
+from manual work into the workplan control panel; P0-010 and P0-011 follow it in
+that order. This is a Phase 0 meta task because the control
 panel is repository tooling, not the product, and it is the same kind of change
 as P0-008's toolchain work. The shape is the nearest fit: it adds observable
 behavior to the panel, reached by its HTTP API and UI.
@@ -56,9 +56,9 @@ dispatch:
 
 ## Non-goals
 
-Fetching or publishing the agent's changes, opening stage pull requests,
-starting reviewers, and returning reports; best-of-N attempts; any change to the
-Claude routine. These belong to P0-010, P0-011 and P0-012 (see Deferrals).
+Fetching or publishing the agent's changes, opening stage pull requests, and
+starting reviewers, which belong to P0-010 and P0-011 (see Deferrals); returning
+reports; best-of-N attempts; any change to the Claude routine.
 
 ## Runtime reachability
 
@@ -80,9 +80,9 @@ Implement controls, in the panel started by `python3 -m control_panel` or
 ## Contract surfaces
 
 The stage-branch name `<stage>/<ID>-<N>`, where N increments per task and stage;
-the recorded branch is the handoff to publication, review and report returns;
+the recorded branch is the handoff to publication and review;
 the stage attempt record's branch and base fields; the Refine and Implement prompts' instructions about branches and pull
-requests; the panel README's description of the flow. P0-010, P0-011 and P0-012
+requests; the panel README's description of the flow. P0-010 and P0-011
 consume these.
 
 ## Demonstration
@@ -141,7 +141,6 @@ Optionally, with a real Codex environment: the dispatched task opens on
 |---|---|
 | Fetching the finished task's changes, pushing them, and opening the pull request | P0-010 |
 | Starting the review-refinement or audit session on that pull request | P0-011 |
-| Passing reports back to the implementing agent | P0-012 |
 
 ## Traces to
 
