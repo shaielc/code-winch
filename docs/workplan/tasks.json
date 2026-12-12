@@ -229,6 +229,19 @@
       "owner": null,
       "blocked_reason": null,
       "brief": "phase-0/P0-011-start-review-or-audit-on-stage-pr.md"
+    },
+    {
+      "id": "P0-012",
+      "title": "Revise a reviewed stage pull request from the control panel",
+      "phase": 0,
+      "phase_name": "Plan the implementation phases",
+      "status": "pending",
+      "depends_on": [
+        "P0-011"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-0/P0-012-revise-reviewed-stage-pr.md"
     }
   ]
 }
