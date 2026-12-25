@@ -268,6 +268,19 @@
       "owner": null,
       "blocked_reason": null,
       "brief": "phase-0/P0-014-track-stage-revisions.md"
+    },
+    {
+      "id": "P0-015",
+      "title": "Start the reviewer when a revision is published",
+      "phase": 0,
+      "phase_name": "Plan the implementation phases",
+      "status": "pending",
+      "depends_on": [
+        "P0-014"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-0/P0-015-review-published-revisions.md"
     }
   ]
 }

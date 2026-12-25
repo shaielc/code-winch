@@ -4,7 +4,7 @@
 **Shape:** capability
 **Dependencies:** P0-011 (contract: the skill reads the `Report:` review that P0-011 defines, on the stage pull request that the panel records)
 
-First of three control-panel revision tasks (P0-012 to P0-014). This is a Phase 0
+First of four control-panel revision tasks (P0-012 to P0-015). This is a Phase 0
 meta task because the control panel is repository tooling, not the product; see
 P0-009. The shape is the nearest fit: it adds observable behavior to the panel.
 
@@ -49,8 +49,8 @@ Review refinement or Audit control, which already accepts a new pull request hea
 
 ## Non-goals
 
-Starting a Codex task from the panel (P0-013); recording, publishing or
-re-reviewing a revision (P0-014); the panel checking on GitHub whether the pull
+Starting a Codex task from the panel (P0-013); recording or publishing a revision
+(P0-014); starting its reviewer automatically (P0-015); the panel checking on GitHub whether the pull
 request is still open; the panel reading or selecting report findings; the agent
 posting on the pull request; revising the task pull request into main; per-stage
 revision skills.

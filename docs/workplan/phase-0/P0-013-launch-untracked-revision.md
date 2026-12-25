@@ -4,7 +4,7 @@
 **Shape:** capability
 **Dependencies:** P0-012 (contract: submits the revision prompt that P0-012 defines)
 
-Second of three control-panel revision tasks (P0-012 to P0-014). This is a Phase 0
+Second of four control-panel revision tasks (P0-012 to P0-015). This is a Phase 0
 meta task because the control panel is repository tooling, not the product; see
 P0-009. The shape is the nearest fit: it adds observable behavior to the panel,
 reached by its HTTP API and UI.
@@ -46,8 +46,8 @@ operator takes the finished changes from the Codex conversation or with
 
 ## Non-goals
 
-Recording the launch, suppressing duplicates, publishing the result and re-running
-the reviewer (all P0-014); starting a revision automatically from a report's
+Recording the launch, suppressing duplicates and publishing the result (P0-014);
+starting the reviewer automatically (P0-015); starting a revision automatically from a report's
 verdict; launching on an agent service other than Codex Cloud.
 
 ## Runtime reachability
@@ -107,7 +107,8 @@ GitHub prerequisite.
 
 | Deferred | Owning task |
 |---|---|
-| Recording the launch, duplicate suppression, publication and reviewer re-run | P0-014 |
+| Recording the launch, duplicate suppression and publication | P0-014 |
+| Starting the reviewer when a revision is published | P0-015 |
 
 ## Traces to
 

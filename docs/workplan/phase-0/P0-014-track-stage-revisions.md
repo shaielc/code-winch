@@ -4,15 +4,14 @@
 **Shape:** capability
 **Dependencies:** P0-013 (contract: records and extends the launch that P0-013's revise route defines)
 
-Third of three control-panel revision tasks (P0-012 to P0-014). This is a Phase 0
+Third of four control-panel revision tasks (P0-012 to P0-015). This is a Phase 0
 meta task because the control panel is repository tooling, not the product; see
 P0-009. The shape is the nearest fit: it adds observable behavior to the panel.
 
 ## Objective
 
-The panel remembers each revision it launches and follows it to the end: its state
-and conversation survive a reload, its result lands on the same pull request, and
-the matching reviewer runs again.
+The panel remembers each revision it launches: its state and conversation survive a
+reload, and its result lands on the same pull request.
 
 ## Scope
 
@@ -24,9 +23,10 @@ the matching reviewer runs again.
 - A submission with an uncertain outcome is kept, shown as such, and can be
   expired, as for the other stages.
 - A finished revision is published as a commit on the same stage branch through
-  the P0-010 publication path, so the open pull request updates. The matching
-  reviewer (Review refinement or Audit) then starts on the new head through the
-  P0-011 path.
+  the P0-010 publication path, so the open pull request updates. That path starts a
+  reviewer after every publication today (`_publish_attempt`); publishing a revision
+  does not. The operator starts it with the existing Review refinement or Audit
+  control, which accepts the new head.
 - The panel becomes the only writer for revisions it launches: their prompt tells
   the agent to change files only. The copied prompt keeps P0-012's instructions.
 
@@ -54,14 +54,14 @@ scope:
 
 ## Non-goals
 
-Tracking revisions made by a pasted prompt; starting a revision automatically from
+Starting the reviewer when a revision is published (P0-015); tracking revisions
+made by a pasted prompt; starting a revision automatically from
 a report's verdict; the panel reading or selecting report findings; the agent
 posting on the pull request; revising the task pull request into main.
 
 ## Runtime reachability
 
-P0-013's menu item and revise route, and the running panel's publication poller
-and reviewer dispatch.
+P0-013's menu item and revise route, and the running panel's publication poller.
 
 ## Write set
 
@@ -81,7 +81,7 @@ and reviewer dispatch.
 
 The revision attempt record; the revise route's repeat and uncertain-outcome
 behavior; publication onto an existing stage pull request. It extends the stage
-attempt record and reviewer dispatch defined by P0-009 to P0-011.
+attempt record and publication defined by P0-009 and P0-010.
 
 ## Demonstration
 
@@ -90,8 +90,8 @@ pull request that Audit has reported on:
 
 1. Choose **Revise implement** twice quickly. One Codex task starts.
 2. Reload the page. The revision's state and conversation link are still there.
-3. When Codex finishes, the same pull request has a new panel-authored commit, no
-   new pull request exists, and an Audit session starts on the new head.
+3. When Codex finishes, the same pull request has a new panel-authored commit and
+   no new pull request exists. Start Audit; it runs on the new head.
 4. Choose Revise again. A new Codex task starts, because the head changed.
 
 Repeat steps 1 to 3 for a Refine pull request with Review refinement. Record any
@@ -103,7 +103,7 @@ unavailable live Codex, GitHub or routine prerequisite.
 - Using the existing local Git remote, fake `codex` and routine stubs: one task per
   head and a new one after the head changes; the record surviving a restart; an
   uncertain submission kept and expirable; publication onto the same pull request
-  and reviewer re-run on the new head; the original attempt's record intact; a
+  without starting a reviewer; the original attempt's record intact; a
   Refine revision outside the brief, a diff that does not apply and a moved branch
   each recorded as failed with nothing pushed; `GH_TOKEN` absent from the `codex`
   environment.
@@ -117,14 +117,16 @@ unavailable live Codex, GitHub or routine prerequisite.
 - [ ] A repeated Revise at one head starts no second task; a Revise after the head
       changed starts one.
 - [ ] A finished revision lands as a commit on the same open pull request, and the
-      matching reviewer starts on the new head.
+      operator can start the matching reviewer on the new head.
 - [ ] A revision that cannot be published shows as failed with its reason, and the
       branch is untouched.
 - [ ] The revised stage's original attempt and existing stage behavior are unchanged.
 
 ## Deferrals
 
-None.
+| Deferred | Owning task |
+|---|---|
+| Starting the reviewer when a revision is published | P0-015 |
 
 ## Traces to
 
