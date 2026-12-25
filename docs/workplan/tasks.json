@@ -235,7 +235,7 @@
       "title": "Add a revise-task skill and copy its prompt from the control panel",
       "phase": 0,
       "phase_name": "Plan the implementation phases",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "P0-011"
       ],
