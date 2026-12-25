@@ -26,6 +26,7 @@ skills/
 | [`revise-phase`](revise-phase/SKILL.md) | phase author | Changing increment boundaries or order |
 | [`audit-phase`](audit-phase/SKILL.md) | independent phase auditor | Judging phase design, task coverage, graph, and completion |
 | [`phase-increment-handoff`](phase-increment-handoff/SKILL.md) | phase-design or increment-derivation task author | Ending that task by adding the single planning-shape task that derives the phase's next increment |
+| [`derive-feature`](derive-feature/SKILL.md) | task author, with a person confirming the split | Splitting a goal that no phase increment covers into slices, then deriving one task per slice |
 | [`derive-task`](derive-task/SKILL.md) | task author, separate from phase author | Deriving one brief or rederiving a pending brief and its graph records |
 | [`refine-task`](refine-task/SKILL.md) | task refiner | Making a derived brief concrete against dispatch-time code |
 | [`review-refinement`](review-refinement/SKILL.md) | refinement reviewer | Judging a refinement against the original brief: problems found, size, scope, value and cost |
