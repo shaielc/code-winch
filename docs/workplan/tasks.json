@@ -229,6 +229,58 @@
       "owner": null,
       "blocked_reason": null,
       "brief": "phase-0/P0-011-start-review-or-audit-on-stage-pr.md"
+    },
+    {
+      "id": "P0-012",
+      "title": "Add a revise-task skill and copy its prompt from the control panel",
+      "phase": 0,
+      "phase_name": "Plan the implementation phases",
+      "status": "pending",
+      "depends_on": [
+        "P0-011"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-0/P0-012-revise-reviewed-stage-pr.md"
+    },
+    {
+      "id": "P0-013",
+      "title": "Launch a revision from the control panel",
+      "phase": 0,
+      "phase_name": "Plan the implementation phases",
+      "status": "pending",
+      "depends_on": [
+        "P0-012"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-0/P0-013-launch-untracked-revision.md"
+    },
+    {
+      "id": "P0-014",
+      "title": "Track revisions in the control panel",
+      "phase": 0,
+      "phase_name": "Plan the implementation phases",
+      "status": "pending",
+      "depends_on": [
+        "P0-013"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-0/P0-014-track-stage-revisions.md"
+    },
+    {
+      "id": "P0-015",
+      "title": "Start the reviewer when a revision is published",
+      "phase": 0,
+      "phase_name": "Plan the implementation phases",
+      "status": "pending",
+      "depends_on": [
+        "P0-014"
+      ],
+      "owner": null,
+      "blocked_reason": null,
+      "brief": "phase-0/P0-015-review-published-revisions.md"
     }
   ]
 }
