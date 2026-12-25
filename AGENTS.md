@@ -33,8 +33,8 @@ subtree.
   and it deliberately inverts the layering these documents are written in.
 - **Operation skills** — [`skills/README.md`](skills/README.md). Phase authors
   use `create-phase`, `extend-phase`, `revise-phase`, or `audit-phase`. A separate
-  task author uses `derive-task`. Dispatched tasks use `refine-task`,
-  `implement-task`, and `audit-task`, with a different author for each operation.
+  task author uses `derive-task`, or `derive-feature` for a goal that no phase
+  increment covers. Dispatched tasks use `refine-task`, `implement-task`, and `audit-task`, with a different author for each operation.
   `review-refinement` reviews the refined brief before implementation starts.
   `audit-finalize` records a person's verdict and any fix request for every
   audit finding; a person merges the implementation into its task branch.
